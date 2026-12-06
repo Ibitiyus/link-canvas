@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 const cinematic =
-  "(min-width: 900px) and (min-height: 640px) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+  "(min-width: 900px) and (min-height: 640px) and (any-pointer: fine)";
 
 export function useHomeMotion(home: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -9,19 +9,62 @@ export function useHomeMotion(home: RefObject<HTMLDivElement | null>) {
     if (!root) return;
 
     const preference = matchMedia(cinematic);
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let disposed = false;
     let cleanup: (() => void) | undefined;
 
     async function enable() {
-      if (!root || !preference.matches || cleanup) return;
-      const [{ gsap }, { ScrollTrigger }, { default: Lenis }] =
-        await Promise.all([
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-          import("lenis"),
-        ]);
-      if (disposed || !preference.matches || cleanup) return;
+      const full = preference.matches;
+      if (!root || reduced.matches || cleanup) return;
+      const [{ gsap }, { ScrollTrigger }, smoothScroll] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+        full ? import("lenis") : null,
+      ]);
+      if (disposed || reduced.matches || full !== preference.matches || cleanup)
+        return;
       gsap.registerPlugin(ScrollTrigger);
+
+      if (!smoothScroll) {
+        const context = gsap.context(() => {
+          gsap.to("[data-flight-layer]", {
+            xPercent: (index: number) =>
+              (index % 2 ? 18 : -16) * (1 + index / 8),
+            yPercent: (index: number) => (index - 3) * 6,
+            z: (index: number) => `+=${16 + index * 6}`,
+            rotation: (index: number) => (index - 3) * 4,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".riot-hero",
+              start: "top top",
+              end: "bottom 35%",
+              scrub: true,
+            },
+          });
+          gsap.utils
+            .toArray<HTMLElement>(
+              ".collage-board, .collage-editor-art, .collage-wordmark",
+            )
+            .forEach((art) => {
+              gsap.from(art, {
+                rotateY: -10,
+                scale: 0.94,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: art.parentElement,
+                  start: "top bottom",
+                  end: "center center",
+                  scrub: true,
+                },
+              });
+            });
+        }, root);
+        cleanup = () => context.revert();
+        ScrollTrigger.refresh();
+        return;
+      }
+
+      const { default: Lenis } = smoothScroll;
       root.dataset.motion = "cinematic";
 
       const context = gsap.context(() => {
@@ -294,20 +337,21 @@ export function useHomeMotion(home: RefObject<HTMLDivElement | null>) {
     }
 
     const sync = () => {
-      if (preference.matches) {
+      cleanup?.();
+      cleanup = undefined;
+      if (!reduced.matches) {
         void enable().catch((error: unknown) =>
           console.error("ZIN homepage animation unavailable", error),
         );
-      } else {
-        cleanup?.();
-        cleanup = undefined;
       }
     };
     sync();
     preference.addEventListener("change", sync);
+    reduced.addEventListener("change", sync);
     return () => {
       disposed = true;
       preference.removeEventListener("change", sync);
+      reduced.removeEventListener("change", sync);
       cleanup?.();
     };
   }, [home]);

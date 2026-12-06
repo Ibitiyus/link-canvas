@@ -115,3 +115,29 @@ for (const viewport of [
     }
   });
 }
+
+test("short laptop viewport keeps scroll-driven collage depth", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto("/");
+  const layer = page.locator(".collage-sheet-poster");
+  const depth = () =>
+    layer.evaluate((element) => {
+      const { transform, translate } = getComputedStyle(element);
+      const matrixDepth =
+        transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m43;
+      return matrixDepth + (parseFloat(translate.split(" ")[2]) || 0);
+    });
+
+  const initialDepth = await depth();
+  await page.mouse.wheel(0, 300);
+  await expect.poll(depth).toBeGreaterThan(initialDepth + 10);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(depth).toBeCloseTo(initialDepth, 1);
+  await expect(page.locator(".collage-opening")).toHaveCSS(
+    "position",
+    "relative",
+  );
+});
