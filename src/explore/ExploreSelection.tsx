@@ -27,7 +27,9 @@ export function ExploreSelection() {
   }, [attempt]);
   return (
     <section className="riot-samples" aria-labelledby="samples-title">
-      <span className="riot-tag">EXPLORE / СТРАНИЦЫ АВТОРОВ</span>
+      <p className="collage-kicker">
+        <span>05</span> EXPLORE / СТРАНИЦЫ АВТОРОВ
+      </p>
       <h2 id="samples-title">
         СОБРАНО В ZIN.
         <br />
