@@ -106,3 +106,44 @@ test("a broken JPEG is replaced with typography instead of a broken-image icon",
   await expect(card.locator(".explore-type-cover")).toBeVisible();
   await expect(card.locator("img")).toHaveCount(0);
 });
+
+test("desktop Explore turns pages horizontally and reveals the focused author link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.route("**/rest/v1/rpc/search_explore", (route) =>
+    route.fulfill({ json: { items: cards, has_more: false, next_offset: 4 } }),
+  );
+  await page.goto("/");
+  const gallery = page.locator(".collage-gallery");
+  await expect(gallery).toHaveAttribute("data-exhibition", "");
+  const track = gallery.locator(".riot-sample-grid");
+  const trackX = () =>
+    track.evaluate((el) => {
+      const transform = getComputedStyle(el).transform;
+      return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+    });
+  const seek = async (progress: number) => {
+    await gallery.evaluate((el, amount) => {
+      const top = scrollY + el.getBoundingClientRect().top;
+      scrollTo({
+        top: top + (el.offsetHeight - innerHeight) * amount,
+        behavior: "instant",
+      });
+    }, progress);
+  };
+  await seek(0.5);
+  await expect.poll(trackX).toBeLessThan(-600);
+  await expect(gallery.locator(".riot-sample").nth(1)).toBeInViewport({
+    ratio: 0.8,
+  });
+  await seek(0);
+  await expect.poll(trackX).toBe(0);
+  const last = gallery.locator(".riot-sample").last();
+  await page.keyboard.press("Tab");
+  await last.focus();
+  await expect(last).toBeInViewport({ ratio: 0.8 });
+  await expect(last).toHaveAttribute("href", "/u/real_author_2");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/u\/real_author_2$/);
+});

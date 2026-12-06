@@ -13,6 +13,14 @@ import { Link } from "react-router-dom";
 const art = import.meta.env.BASE_URL;
 const tape = "CUT / PASTE / PUBLISH  /  YOUR PAGE / YOUR RULES";
 
+function Letters({ text }: { text: string }) {
+  return Array.from(text, (letter, index) => (
+    <i className="collage-letter" key={index}>
+      {letter}
+    </i>
+  ));
+}
+
 function CreateLink({ final = false }: { final?: boolean }) {
   return (
     <Link
@@ -46,15 +54,28 @@ export function CollageHero() {
               aria-label="САЙТ НЕ ОБЯЗАН БЫТЬ НОРМАЛЬНЫМ."
             >
               <span>
-                САЙТ <b>НЕ</b>
+                <strong>
+                  <Letters text="САЙТ" />
+                </strong>{" "}
+                <b>
+                  <Letters text="НЕ" />
+                </b>
               </span>
-              <span>ОБЯЗАН</span>
-              <span>БЫТЬ</span>
-              <span className="collage-last-line">
-                <b>НОРМАЛЬ</b>
+              <span>
+                <Letters text="ОБЯЗАН" />
+              </span>
+              <span>
+                <Letters text="БЫТЬ" />
               </span>
               <span className="collage-last-line">
-                <b>НЫМ.</b>
+                <b>
+                  <Letters text="НОРМАЛЬ" />
+                </b>
+              </span>
+              <span className="collage-last-line">
+                <b>
+                  <Letters text="НЫМ." />
+                </b>
               </span>
             </h1>
             <p className="collage-intro">
@@ -123,6 +144,9 @@ export function CollageHero() {
             </div>
           </div>
         </div>
+        <div className="collage-portal" aria-hidden="true">
+          <img src={art + "demo/light-xerox.webp"} alt="" />
+        </div>
         <div className="collage-depth">
           <p className="collage-kicker">
             <span>02</span> ПОГРУЖЕНИЕ
@@ -134,6 +158,7 @@ export function CollageHero() {
           </h2>
           <p>У страницы есть глубина. Ныряй между слоями.</p>
         </div>
+        <div className="collage-paper-tear" aria-hidden="true" />
         <a className="collage-scroll" href="#assembly">
           <ArrowDown size={16} aria-hidden="true" /> К сборке страницы
         </a>
@@ -166,6 +191,9 @@ export function CollageAssembly() {
         </div>
         <div className="collage-board" aria-hidden="true">
           <div className="collage-board-grid" />
+          <div className="collage-assembly-cursor">
+            <MousePointer2 size={26} />
+          </div>
           <div className="collage-block collage-block-text">
             <small>ТЕКСТ / 01</small>
             <strong>
@@ -223,7 +251,7 @@ export function CollageEditor() {
           </h2>
           <ul className="collage-operations">
             {operations.map(([Icon, label]) => (
-              <li key={label}>
+              <li key={label} data-operation={label}>
                 <Icon size={16} aria-hidden="true" />
                 {label}
               </li>
@@ -254,6 +282,8 @@ export function CollageEditor() {
               ЧАСТОТА.
             </b>
           </div>
+          <div className="collage-editor-guide" />
+          <div className="collage-editor-scan" />
           <div className="collage-editor-selection">
             <i />
             <i />
@@ -279,6 +309,16 @@ export function CollageFinal() {
         <p className="collage-kicker">
           <span>06</span> ТВОЯ СТРАНИЦА
         </p>
+        <div className="collage-final-debris" aria-hidden="true">
+          {[
+            "templates/v1/light.webp",
+            "demo/poster.svg",
+            "demo/signal-still.svg",
+            "templates/v1/architecture.webp",
+          ].map((src) => (
+            <img key={src} loading="lazy" src={art + src} alt="" />
+          ))}
+        </div>
         <div className="collage-wordmark" aria-label="ZIN" role="img">
           {["Z", "I", "N", "_"].map((letter) => (
             <span key={letter} aria-hidden="true">
@@ -286,8 +326,10 @@ export function CollageFinal() {
             </span>
           ))}
         </div>
-        <h2 id="final-title">СОБЕРИ СВОЁ МЕСТО В ИНТЕРНЕТЕ.</h2>
-        <CreateLink final />
+        <div className="collage-final-copy">
+          <h2 id="final-title">СОБЕРИ СВОЁ МЕСТО В ИНТЕРНЕТЕ.</h2>
+          <CreateLink final />
+        </div>
       </div>
     </section>
   );
