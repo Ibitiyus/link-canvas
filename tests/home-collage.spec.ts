@@ -37,6 +37,13 @@ test("desktop camera follows scroll in both directions and cleans up on navigati
 
   await page.mouse.wheel(0, -1200);
   await expect.poll(cameraDepth).toBe(0);
+  await page.mouse.wheel(0, 1300);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(300);
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(cameraDepth).toBe(0);
   await page.getByRole("link", { name: "Создать ZIN", exact: true }).click();
   await expect(page).toHaveURL(/\/editor$/);
   await expect

@@ -235,17 +235,25 @@ export function useHomeMotion(home: RefObject<HTMLDivElement | null>) {
         anchors: false,
         virtualScroll: ({ event }) => {
           const target = event.target;
-          return (
+          const smooth =
             event.type === "wheel" &&
+            !event.ctrlKey &&
             target instanceof Element &&
             !!target.closest(
               ".collage-flight, .collage-assembly, .collage-editor, .collage-finale",
             ) &&
-            !target.closest("a, button, input")
-          );
+            !target.closest("a, button, input");
+          if (!smooth) stopSmoothWheel();
+          return smooth;
         },
         stopInertiaOnNavigate: true,
       });
+      function stopSmoothWheel() {
+        if (lenis.isScrolling === "smooth") {
+          lenis.stop();
+          lenis.start();
+        }
+      }
       const tick = (time: number) => lenis.raf(time * 1000);
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(tick);
@@ -269,9 +277,13 @@ export function useHomeMotion(home: RefObject<HTMLDivElement | null>) {
       };
       opening.addEventListener("pointermove", steer, { passive: true });
       opening.addEventListener("pointerleave", reset);
+      root.addEventListener("click", stopSmoothWheel, true);
+      window.addEventListener("keydown", stopSmoothWheel, true);
       cleanup = () => {
         opening.removeEventListener("pointermove", steer);
         opening.removeEventListener("pointerleave", reset);
+        root.removeEventListener("click", stopSmoothWheel, true);
+        window.removeEventListener("keydown", stopSmoothWheel, true);
         reset();
         gsap.ticker.remove(tick);
         lenis.destroy();
