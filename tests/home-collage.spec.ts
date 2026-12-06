@@ -99,6 +99,16 @@ for (const viewport of [
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(viewport.width);
+      const poster = page.locator(".collage-sheet-poster");
+      const initialTransform = await poster.evaluate(
+        (el) => getComputedStyle(el).transform,
+      );
+      await page.evaluate(() =>
+        window.scrollTo({ top: 320, behavior: "instant" }),
+      );
+      await expect
+        .poll(() => poster.evaluate((el) => getComputedStyle(el).transform))
+        .not.toBe(initialTransform);
       await page.getByRole("link", { name: "К песочнице" }).tap();
       await expect(page).toHaveURL(/#playground$/);
       await page
@@ -139,5 +149,77 @@ test("short laptop viewport keeps scroll-driven collage depth", async ({
   await expect(page.locator(".collage-opening")).toHaveCSS(
     "position",
     "relative",
+  );
+});
+
+test("cinematic chapters scrub through distinct compositions and reverse", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator(".collage-home")).toHaveAttribute(
+    "data-motion",
+    "cinematic",
+  );
+  const chapters = [
+    { section: ".collage-flight", visual: ".collage-letter", progress: 0.3 },
+    {
+      section: ".collage-assembly",
+      visual: ".collage-block-text",
+      progress: 0.53,
+    },
+    {
+      section: ".collage-editor",
+      visual: ".collage-editor-front",
+      progress: 0.55,
+    },
+    { section: ".collage-finale", visual: ".collage-wordmark", progress: 0.91 },
+  ];
+  for (const { section, visual, progress } of chapters) {
+    const matrix = () =>
+      page
+        .locator(visual)
+        .first()
+        .evaluate((el) => {
+          const transform = getComputedStyle(el).transform;
+          return Array.from(
+            new DOMMatrixReadOnly(
+              transform === "none" ? undefined : transform,
+            ).toFloat64Array(),
+          );
+        });
+    const seek = async (position: number) => {
+      await page.locator(section).evaluate((element, amount) => {
+        const top = window.scrollY + element.getBoundingClientRect().top;
+        window.scrollTo({
+          top: top + (element.clientHeight - innerHeight) * amount,
+          behavior: "instant",
+        });
+      }, position);
+    };
+    await seek(0);
+    // Wait until the scroll scrub has reached its entry pose.
+    await page.waitForFunction(
+      (selector) =>
+        Math.abs(
+          document.querySelector(selector)!.getBoundingClientRect().top,
+        ) <= 1,
+      section,
+    );
+    await page.waitForTimeout(420);
+    const initial = await matrix();
+    await seek(progress);
+    const difference = async () =>
+      Math.max(
+        ...(await matrix()).map((value, index) =>
+          Math.abs(value - initial[index]),
+        ),
+      );
+    await expect.poll(difference, { message: section }).toBeGreaterThan(0.1);
+    await seek(0);
+    await expect.poll(difference, { message: section }).toBeLessThan(0.01);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    1440,
   );
 });

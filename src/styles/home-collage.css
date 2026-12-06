@@ -60,29 +60,29 @@
   min-height: 100svh;
 }
 .collage-home[data-motion] .collage-flight {
-  min-height: 235svh;
+  min-height: 255svh;
 }
 .collage-home[data-motion] .collage-assembly {
-  min-height: 205svh;
+  min-height: 245svh;
 }
 .collage-home[data-motion] .collage-editor {
-  min-height: 168svh;
+  min-height: 215svh;
 }
 .collage-home[data-motion] .collage-finale {
-  min-height: 154svh;
+  min-height: 195svh;
 }
 
 .collage-opening {
-  --tear: 0%;
   background: radial-gradient(circle, #231c1625 0.6px, transparent 0.8px) 0 0 /
     4px 4px;
 }
-.collage-opening::after {
-  content: "";
+.collage-paper-tear {
   position: absolute;
   z-index: 2;
   inset: auto 0 0;
-  height: var(--tear);
+  height: 34%;
+  transform: scaleY(0);
+  transform-origin: bottom;
   background: var(--collage-ink);
   clip-path: var(--collage-tear);
   pointer-events: none;
@@ -675,7 +675,6 @@
   color: #f16456;
 }
 .collage-gallery {
-  --print-depth: 0;
   position: relative;
   background: radial-gradient(circle, #241a1825 0.7px, transparent 0.95px) 0 0 /
     6px 6px;
@@ -692,27 +691,14 @@
   margin-bottom: 35px;
 }
 .collage-gallery .riot-sample {
-  --slide: -24%;
-  --z: -200px;
   position: relative;
   background: var(--collage-paper);
   color: var(--collage-ink);
-  transform: translate3d(
-      calc(var(--print-depth) * var(--slide)),
-      calc(var(--print-depth) * 34px),
-      calc(var(--print-depth) * var(--z))
-    )
-    rotateY(calc(var(--print-depth) * 24deg)) rotate(-1.6deg);
+  transform: rotate(-1.6deg);
 }
 .collage-gallery .riot-sample:nth-child(2) {
-  --slide: 0%;
-  --z: -80px;
   transform-origin: bottom;
   top: 12px;
-}
-.collage-gallery .riot-sample:nth-child(3) {
-  --slide: 28%;
-  --z: -330px;
 }
 .collage-gallery .riot-sample:hover,
 .collage-gallery .riot-sample:focus-visible {
@@ -904,4 +890,187 @@
 }
 .collage-home[data-motion] .riot-headline {
   margin-top: 25px;
+}
+
+.collage-letter {
+  display: inline-block;
+  font: inherit;
+}
+.riot-headline strong {
+  display: inline-block;
+  font: inherit;
+}
+.collage-portal,
+.collage-assembly-cursor,
+.collage-editor-guide,
+.collage-editor-scan,
+.collage-final-debris {
+  display: none;
+}
+
+.collage-home[data-motion="cinematic"] .collage-portal {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--collage-ink);
+  overflow: clip;
+}
+.collage-portal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
+}
+.collage-home[data-motion="cinematic"] .collage-depth {
+  background: none;
+  text-shadow: 2px 3px #171513;
+}
+.collage-home[data-motion="cinematic"] .collage-depth > p:last-child {
+  padding: 5px 9px;
+  background: var(--collage-ink);
+}
+.collage-home[data-motion="cinematic"]
+  .collage-opening:has(.riot-hero-copy :focus-visible)
+  .collage-portal {
+  visibility: hidden;
+}
+.collage-home[data-motion="cinematic"] .riot-hero-copy {
+  perspective: 700px;
+}
+
+.collage-home[data-motion="cinematic"] .collage-assembly-cursor,
+.collage-home[data-motion="cinematic"]
+  :is(.collage-editor-guide, .collage-editor-scan) {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+.collage-assembly-cursor {
+  top: 53%;
+  left: 58%;
+  color: #171513;
+}
+.collage-assembly-cursor svg {
+  fill: #fff8eb;
+}
+.collage-editor-guide {
+  inset: 54% 3% auto;
+  border-top: 2px dashed #b72321;
+  translate: 0 0 110px;
+}
+.collage-editor-scan {
+  inset: 19% 4% auto;
+  border-top: 3px solid #fff8eb;
+  box-shadow: 0 3px #b72321;
+  translate: 0 0 131px;
+}
+.collage-editor-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 48px;
+  transform: scaleY(var(--handoff, 0));
+  transform-origin: bottom;
+  background: var(--white-paper);
+  clip-path: var(--collage-tear);
+  pointer-events: none;
+}
+.collage-home .raw-playground {
+  position: relative;
+}
+.collage-home .raw-playground::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #171513 0 1px,
+    transparent 1px 15px
+  );
+}
+
+.collage-gallery[data-exhibition] {
+  min-height: 224svh;
+}
+.collage-gallery[data-exhibition] .riot-samples {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-width: none;
+  padding: clamp(20px, 5svh, 52px) var(--collage-margin);
+  overflow: clip;
+}
+.collage-gallery[data-exhibition] h2 {
+  font-size: clamp(33px, min(5.5vw, 8svh), 96px);
+  margin: 0.13em 0 0.3em;
+}
+.collage-gallery[data-exhibition] .riot-sample-grid {
+  --exhibit-width: min(66vw, 920px);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 1.6vw, 26px);
+  margin: 0;
+  padding-inline: calc((100% - var(--exhibit-width)) / 2);
+}
+.collage-gallery[data-exhibition] .riot-sample {
+  flex: 0 0 var(--exhibit-width);
+  top: 0;
+  transform-origin: left center;
+  transform: perspective(1050px) translateZ(var(--page-depth, 0px))
+    rotateY(var(--page-tilt, 0deg));
+  padding: 9px 13px;
+  gap: 5px;
+}
+.collage-gallery[data-exhibition] .riot-sample:focus-visible {
+  transform: none;
+}
+.collage-gallery[data-exhibition] .riot-sample .explore-cover {
+  height: min(46svh, 420px);
+}
+.collage-gallery[data-exhibition] .riot-sample h3 {
+  font-size: clamp(23px, 3.2vw, 49px);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.collage-gallery[data-exhibition] .riot-sample p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.collage-gallery[data-exhibition] .home-gallery-link {
+  margin-top: 14px;
+}
+
+.collage-home[data-motion="cinematic"] .collage-final-debris {
+  display: block;
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+  pointer-events: none;
+}
+.collage-final-debris img {
+  position: absolute;
+  inset: 35% auto auto 42%;
+  width: 16%;
+  height: 25%;
+  object-fit: cover;
+  border: 5px solid var(--collage-paper);
+  filter: grayscale(1) contrast(1.55);
+}
+.collage-final-copy {
+  position: relative;
+}
+.collage-final-copy:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
 }
