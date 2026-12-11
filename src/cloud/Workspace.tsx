@@ -1,3 +1,4 @@
+import { DemoRegistration } from "../pages/DemoRegistration";
 import { lazy, Suspense } from "react";
 const Templates = lazy(() => import("../pages/Templates"));
 const TemplatePreview = lazy(() => import("../pages/TemplatePreview"));
@@ -62,7 +63,7 @@ export function Workspace() {
           />
           <Route path="/preview" element={<Preview />} />
           <Route path="/login" element={<AuthPage mode="login" />} />
-          <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route path="/register" element={<DemoRegistration />} />
           <Route path="/forgot-password" element={<AuthPage mode="forgot" />} />
           <Route path="/reset-password" element={<AuthPage mode="reset" />} />
           <Route path="/dashboard" element={<Dashboard />} />
