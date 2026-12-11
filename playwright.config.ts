@@ -22,7 +22,9 @@ export default defineConfig({
     command:
       process.env.TEST_PRODUCTION === "1"
         ? "npm run preview -- --port 5180"
-        : "npm run dev -- --port 5180",
+        : process.env.ZIN_METRIKA_E2E === "1"
+          ? "npm run dev -- --host 127.0.0.1 --port 5180 --mode metrika-test"
+          : "npm run dev -- --port 5180",
     url: "http://127.0.0.1:5180",
     reuseExistingServer: false,
     timeout: 30000,
