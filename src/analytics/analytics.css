@@ -1,0 +1,37 @@
+.zin-analytics {
+  position: fixed;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  width: min(27rem, calc(100% - 2rem));
+  z-index: 1000;
+  color: #f5f5f5;
+  font: normal 0.875rem/1.45 system-ui, sans-serif;
+  pointer-events: none;
+}
+.zin-analytics__panel, .zin-analytics__settings { pointer-events: auto; }
+.zin-analytics__panel {
+  margin-bottom: .5rem;
+  padding: 1rem;
+  max-height: 65dvh;
+  overflow: auto;
+  background: #17171b;
+  border: 1px solid #87868b;
+  border-radius: .65rem;
+}
+.zin-analytics__panel h2 { margin: 0 0 .4rem; font-size: 1rem; line-height: 1.3; }
+.zin-analytics__panel p { margin: 0 0 .5rem; }
+.zin-analytics__panel a { color: #e2d9ff; text-decoration: underline; }
+.zin-analytics__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.zin-analytics button {
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid #a9a8ad;
+  border-radius: .35rem;
+  background: #232329;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.zin-analytics button:focus-visible, .zin-analytics a:focus-visible {
+  outline: 2px solid #c6b7ff;
+  outline-offset: 3px;
+}
